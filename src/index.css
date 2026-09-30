@@ -1,0 +1,151 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    border-color: #1E293B;
+  }
+  body {
+    @apply bg-slate-950 text-slate-200 antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+}
+
+@layer components {
+  .card-surface {
+    background-color: #151C28;
+    border: 1px solid #1E293B;
+    @apply rounded-xl;
+  }
+  .card-surface-hover {
+    background-color: #151C28;
+    border: 1px solid #1E293B;
+    @apply rounded-xl transition-all duration-200;
+  }
+  .card-surface-hover:hover {
+    border-color: #334155;
+    @apply shadow-lg;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+  }
+  .pill-emerald {
+    @apply pill;
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .pill-crimson {
+    @apply pill;
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #F87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .pill-violet {
+    @apply pill;
+    background-color: rgba(139, 92, 246, 0.15);
+    color: #A78BFA;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+  }
+  .pill-gold {
+    @apply pill;
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #FBBF24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+  .pill-linkedin {
+    @apply pill;
+    background-color: rgba(10, 102, 194, 0.15);
+    color: #3B8DD8;
+    border: 1px solid rgba(10, 102, 194, 0.3);
+  }
+  .pill-neutral {
+    @apply pill;
+    background-color: rgba(51, 65, 85, 0.4);
+    color: #94A3B8;
+    border: 1px solid rgba(71, 85, 105, 0.5);
+  }
+
+  .btn-primary {
+    @apply px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 active:scale-95;
+  }
+  .btn-emerald {
+    @apply btn-primary bg-emerald-600 text-white;
+  }
+  .btn-emerald:hover { @apply bg-emerald-500; }
+
+  .btn-crimson {
+    @apply btn-primary bg-crimson-600 text-white;
+  }
+  .btn-crimson:hover { background-color: #EF4444; }
+
+  .btn-violet {
+    @apply btn-primary bg-violet-600 text-white;
+  }
+  .btn-violet:hover { background-color: #8B5CF6; }
+
+  .btn-gold {
+    @apply btn-primary bg-gold-600 text-white;
+  }
+  .btn-gold:hover { background-color: #F59E0B; }
+
+  .btn-ghost {
+    @apply btn-primary text-slate-300 border;
+    background-color: #1E293B;
+    border-color: #334155;
+  }
+  .btn-ghost:hover { background-color: #243044; }
+
+  .input-field {
+    @apply w-full rounded-lg px-3 py-2 text-sm text-slate-200 transition-colors;
+    background-color: #0F172A;
+    border: 1px solid #334155;
+  }
+  .input-field::placeholder { color: #64748B; }
+  .input-field:focus {
+    outline: none;
+    border-color: rgba(16, 185, 129, 0.6);
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer;
+  }
+  .nav-item-inactive {
+    @apply text-slate-400;
+  }
+  .nav-item-inactive:hover {
+    @apply text-slate-200;
+    background-color: rgba(30, 41, 59, 0.6);
+  }
+  .nav-item-active {
+    @apply text-white;
+    background-color: #1E293B;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #334155; border-radius: 9999px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: #475569; }
+}
+
+/* WhatsApp chat bubble styles */
+.wa-bubble-in {
+  background: #1F2C34;
+  border-radius: 0 8px 8px 8px;
+}
+.wa-bubble-out {
+  background: #054640;
+  border-radius: 8px 0 8px 8px;
+}
+
+/* Circular gauge */
+.risk-gauge {
+  transform: rotate(-90deg);
+}
+.risk-gauge circle {
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}

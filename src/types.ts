@@ -62,4 +62,5 @@ export type ViewKey =
   | 'pillar3'
   | 'pillar4'
   | 'pillar5'
-  | 'pillar6';
+  | 'pillar6'
+  | 'disclaimer';

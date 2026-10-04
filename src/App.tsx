@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AppProvider } from './context';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
+import Footer from './components/Footer';
 import ToastHost from './components/ToastHost';
 import OverviewDashboard from './views/OverviewDashboard';
 import Pillar1 from './views/Pillar1';
@@ -10,6 +11,7 @@ import Pillar3 from './views/Pillar3';
 import Pillar4 from './views/Pillar4';
 import Pillar5 from './views/Pillar5';
 import Pillar6 from './views/Pillar6';
+import Disclaimer from './views/Disclaimer';
 import type { ViewKey } from './types';
 
 function App() {
@@ -29,8 +31,10 @@ function App() {
             {view === 'pillar4' && <Pillar4 />}
             {view === 'pillar5' && <Pillar5 />}
             {view === 'pillar6' && <Pillar6 />}
+            {view === 'disclaimer' && <Disclaimer onNavigate={setView} />}
           </main>
         </div>
+        <Footer onNavigate={setView} />
         <ToastHost />
       </div>
     </AppProvider>

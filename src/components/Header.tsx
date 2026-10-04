@@ -1,13 +1,15 @@
-import { Zap, ShieldCheck, Activity } from 'lucide-react';
+import { ShieldCheck, Activity } from 'lucide-react';
 
 export default function Header() {
   return (
     <header className="flex items-center justify-between px-5 py-3 bg-slate-900 border-b border-slate-800 shrink-0">
       <div className="flex items-center gap-3">
-        <div className="relative">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-            <Zap className="w-5 h-5 text-white" fill="white" />
-          </div>
+        <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-black shadow-lg shadow-emerald-500/20">
+          <img
+            src="/logo_of_provenza.jpeg"
+            alt="Provenza logo"
+            className="w-full h-full object-cover"
+          />
         </div>
         <div>
           <h1 className="text-lg font-bold text-white leading-tight tracking-tight">

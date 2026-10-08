@@ -14,8 +14,9 @@
 - Only the service role (used by edge functions) can read the key.
 - This ensures the API key is never exposed to the browser.
 
-3. Seed Data
-- Insert the provided Gemini API key as the singleton row.
+3. Important Notes
+- The production credential is provisioned separately in the private database table and is never stored in source code.
+- This migration intentionally creates the storage table without inserting a credential.
 */
 
 CREATE TABLE IF NOT EXISTS gemini_config (
@@ -29,7 +30,3 @@ ALTER TABLE gemini_config ENABLE ROW LEVEL SECURITY;
 
 -- No policies = deny all access to anon and authenticated roles.
 -- Only the service_role key (used inside edge functions) bypasses RLS.
-
-INSERT INTO gemini_config (id, api_key)
-VALUES (1, 'AQ.Ab8RN6InJ6GDWmy5OzcQzweL2MeMFI6AkuxCcGSqHpu3hwkPXg')
-ON CONFLICT (id) DO UPDATE SET api_key = EXCLUDED.api_key, updated_at = now();

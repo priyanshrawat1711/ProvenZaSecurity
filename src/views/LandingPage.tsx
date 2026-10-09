@@ -22,6 +22,25 @@ interface LandingPageProps {
   onNavigate: (path: string) => void;
 }
 
+const targetCustomers = [
+  'Wholesale, distribution & trading',
+  'Manufacturing SMEs',
+  'Logistics & transport',
+  'IT services & digital agencies',
+  'EdTech, coaching & training institutes',
+  'D2C brands & e-commerce startups',
+  'Construction, real estate & contractors',
+  'Healthcare: clinics, diagnostic chains, pharma distributors',
+  'CA firms & outsourced accounting firms',
+];
+
+const warningHeadlines = [
+  'AI voice scams are becoming indistinguishable',
+  'Fake vendor messages can move money in seconds',
+  'One convincing call can be enough',
+  'Trust must be verified, not assumed',
+];
+
 const pillars: {
   key: ViewKey;
   number: string;
@@ -201,11 +220,40 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
+        <section className="border-y border-amber-300/10 bg-[#0d141c]">
+          <div className="flex items-center gap-4 py-3">
+            <div className="shrink-0 border-r border-amber-300/20 px-5 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300 sm:px-8">Headlines have been warning us loudly</div>
+            <div className="marquee-mask min-w-0 flex-1">
+              <div className="marquee-track marquee-track-slow items-center gap-8 whitespace-nowrap text-xs font-medium text-slate-400">
+                {[...warningHeadlines, ...warningHeadlines].map((headline, index) => (
+                  <span key={`${headline}-${index}`} className="flex items-center gap-8"><span className="h-1.5 w-1.5 rounded-full bg-amber-300" />{headline}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="border-y border-white/[0.07] bg-white/[0.015]">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-9 sm:grid-cols-3 lg:px-8">
             <div><p className="text-2xl font-semibold text-white">01</p><p className="mt-1 text-sm text-slate-500">Verified communications</p></div>
             <div><p className="text-2xl font-semibold text-white">02</p><p className="mt-1 text-sm text-slate-500">Controlled payments</p></div>
             <div><p className="text-2xl font-semibold text-white">03</p><p className="mt-1 text-sm text-slate-500">Shared threat intelligence</p></div>
+          </div>
+        </section>
+
+        <section className="border-b border-white/[0.07] bg-[#0a1018] py-10">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Who we protect</p><h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Built for the businesses moving India forward.</h2></div>
+              <span className="hidden text-[10px] uppercase tracking-[0.18em] text-slate-600 sm:block">Trusted signals for every growing team</span>
+            </div>
+          </div>
+          <div className="marquee-mask border-y border-white/[0.07] py-4">
+            <div className="marquee-track items-center gap-4 whitespace-nowrap text-sm text-slate-300">
+              {[...targetCustomers, ...targetCustomers].map((customer, index) => (
+                <span key={`${customer}-${index}`} className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2">{customer}</span>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -215,7 +263,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return <article key={pillar.key} className="group flex min-h-[258px] flex-col rounded-2xl border border-white/[0.09] bg-white/[0.025] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.045]">
-                <div className="flex items-start justify-between"><div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${pillar.accentSoft}`}><Icon className={`h-5 w-5 ${pillar.accent}`} /></div><span className="font-mono text-xs text-slate-600">{pillar.number}</span></div>
+                <div className="flex items-start justify-between"><div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${pillar.accentSoft}`}><Icon className={`h-5 w-5 ${pillar.accent}`} /></div><div className="flex items-center gap-2">{pillar.key === 'pillar6' && <span className="rounded-full border border-orange-300/30 bg-orange-300/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-orange-300">Demo</span>}<span className="font-mono text-xs text-slate-600">{pillar.number}</span></div></div>
                 <h3 className="mt-6 text-lg font-semibold leading-snug text-white">{pillar.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-400">{pillar.description}</p>
                 <button onClick={() => openDemo(`/demo/${pillar.key}`)} className={`mt-auto flex items-center gap-2 pt-6 text-xs font-semibold ${pillar.accent} focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300`}>

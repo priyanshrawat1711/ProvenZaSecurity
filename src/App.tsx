@@ -56,7 +56,7 @@ function App() {
         <LandingPage onNavigate={navigate} />
       ) : (
         <div className="h-screen flex flex-col bg-slate-950 overflow-hidden">
-          <Header />
+          <Header onBack={() => navigate('/')} />
           <div className="flex flex-1 overflow-hidden">
             <Sidebar active={route.view} onSelect={navigateToView} />
             <main className="flex-1 overflow-y-auto scrollbar-thin p-6">

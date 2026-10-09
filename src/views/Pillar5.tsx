@@ -232,7 +232,7 @@ export default function Pillar5() {
 
     if (chatMode === 'live') {
       setIsAlexTyping(true);
-      setStatusLabel('Querying Gemini AI...');
+      setStatusLabel('Querying AI agent...');
 
       try {
         const updatedHistory = [...messagesRef.current, msg];
@@ -468,7 +468,7 @@ export default function Pillar5() {
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          Live AI (Gemini)
+          AI Agent
         </button>
         <button
           onClick={() => switchMode('demo')}
@@ -483,7 +483,7 @@ export default function Pillar5() {
         </button>
         {chatMode === 'live' && (
           <span className="text-[10px] text-violet-400/70 ml-2">
-            Powered by Google Gemini — responses are generated in real time
+            Real-time response engine — responses are generated in real time
           </span>
         )}
       </div>
@@ -524,7 +524,7 @@ export default function Pillar5() {
                 <Bot className="w-8 h-8 text-linkedin-400/50" />
                 <p className="text-sm text-slate-500">
                   {chatMode === 'live'
-                    ? 'Live AI mode active. Type a message below as the scammer — the AI honeypot will respond using Gemini.'
+                    ? 'AI agent mode active. Type a message below as the scammer — the honeypot will respond in real time.'
                     : 'Press "Step Forward" or "Auto-Play" to begin the scripted honeypot simulation'}
                 </p>
               </div>
@@ -643,7 +643,7 @@ export default function Pillar5() {
                 onChange={(e) => setCustomInput(e.target.value)}
                 placeholder={
                   chatMode === 'live'
-                    ? "Type a message as the scammer — AI will respond via Gemini..."
+                    ? "Type a message as the scammer — the AI agent will respond in real time..."
                     : "Type a message as the scammer (e.g. 'Pay to HDFC Bank A/C: 918200045123 IFSC: HDFC0000123')..."
                 }
                 className="input-field flex-1 text-xs"

@@ -123,7 +123,7 @@ export default function OverviewDashboard({ onNavigate }: Props) {
             <Building2 className="w-5 h-5 text-cyan-400" />
           </div>
           <div>
-            <p className="text-sm font-bold text-white">Apex Industrial Solutions Pvt Ltd</p>
+            <p className="text-sm font-bold text-white">Company A</p>
             <p className="text-[11px] text-slate-500">GSTIN: 22AAAAA0000A1Z5</p>
           </div>
         </div>

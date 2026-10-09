@@ -111,7 +111,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           <button onClick={() => navigateToSection('top')} className="group flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
             <span className="h-10 w-10 overflow-hidden rounded-xl border border-white/10 bg-black shadow-lg shadow-cyan-950/30">
-              <img src="/logo_of_provenza.jpeg" alt="Provenza logo" className="h-full w-full object-cover" />
+              <img src="/logo_of_provenza copy.jpeg" alt="Provenza logo" className="h-full w-full object-cover" />
             </span>
             <span className="text-left">
               <span className="block text-[15px] font-bold tracking-[0.22em] text-white">PROVENZA</span>
@@ -234,7 +234,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
       <footer className="relative z-10 border-t border-white/[0.08] bg-[#070b12]">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 px-5 py-10 lg:flex-row lg:items-end lg:justify-between lg:px-8">
-          <div><div className="flex items-center gap-3"><span className="h-9 w-9 overflow-hidden rounded-lg border border-white/10 bg-black"><img src="/logo_of_provenza.jpeg" alt="" className="h-full w-full object-cover" /></span><span className="font-bold tracking-[0.2em] text-white">PROVENZA</span></div><p className="mt-4 max-w-sm text-xs leading-5 text-slate-500">Trust infrastructure for the signals that matter most.</p></div>
+          <div><div className="flex items-center gap-3"><span className="h-9 w-9 overflow-hidden rounded-lg border border-white/10 bg-black"><img src="/logo_of_provenza copy.jpeg" alt="" className="h-full w-full object-cover" /></span><span className="font-bold tracking-[0.2em] text-white">PROVENZA</span></div><p className="mt-4 max-w-sm text-xs leading-5 text-slate-500">Trust infrastructure for the signals that matter most.</p></div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs text-slate-400"><button onClick={() => navigateToSection('top')} className="hover:text-white">Home</button><button onClick={() => openDemo()} className="hover:text-white">Explore Demo</button><button onClick={() => navigateToSection('pillars')} className="hover:text-white">Our Pillars</button><button onClick={() => openDemo('/demo/disclaimer')} className="hover:text-white">Disclaimer</button></div>
           <p className="text-xs text-slate-600">Prototype for demonstration purposes. All data is simulated.</p>
         </div>

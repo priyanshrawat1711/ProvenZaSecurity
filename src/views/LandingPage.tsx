@@ -121,6 +121,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary navigation">
             <button onClick={() => navigateToSection('top')} className="text-sm text-slate-300 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">Overview</button>
+            <button onClick={() => navigateToSection('about')} className="text-sm text-slate-300 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">About ProvenZa</button>
             <button onClick={() => navigateToSection('pillars')} className="text-sm text-slate-300 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">Our Pillars</button>
             <button onClick={() => openDemo()} className="flex items-center gap-2 rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-4 py-2 text-sm font-semibold text-cyan-100 transition-all hover:border-cyan-200/60 hover:bg-cyan-300/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
               Explore Demo <ArrowRight className="h-4 w-4" />
@@ -135,6 +136,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           <nav className="border-t border-white/[0.08] px-5 py-4 md:hidden" aria-label="Mobile navigation">
             <div className="mx-auto flex max-w-7xl flex-col gap-2">
               <button onClick={() => { setMobileOpen(false); navigateToSection('top'); }} className="rounded-lg px-3 py-3 text-left text-sm text-slate-300 hover:bg-white/5">Overview</button>
+              <button onClick={() => { setMobileOpen(false); navigateToSection('about'); }} className="rounded-lg px-3 py-3 text-left text-sm text-slate-300 hover:bg-white/5">About ProvenZa</button>
               <button onClick={() => { setMobileOpen(false); navigateToSection('pillars'); }} className="rounded-lg px-3 py-3 text-left text-sm text-slate-300 hover:bg-white/5">Our Pillars</button>
               <button onClick={() => openDemo()} className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-cyan-300 px-4 py-3 text-sm font-bold text-slate-950">Explore Demo <ArrowRight className="h-4 w-4" /></button>
             </div>
@@ -224,10 +226,38 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           </div>
         </section>
 
-        <section className="border-y border-white/[0.07] bg-[#0b121c]">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:px-8 lg:py-24">
-            <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">About ProvenZa</p><h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-white">Security decisions should be grounded in evidence.</h2></div>
-            <div className="space-y-5 text-sm leading-7 text-slate-400"><p>Businesses are asked to trust messages, payment requests, and digital identities that can be copied, spoofed, or manipulated in seconds. ProvenZa is exploring a connected approach: verify the source, slow down the risky action, and learn from every signal.</p><p>This public prototype makes that direction tangible through six interactive defense modules. It is a demonstration environment, not a production security guarantee.</p></div>
+        <section id="about" className="scroll-mt-24 border-y border-white/[0.07] bg-[#0b121c]">
+          <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
+            <div className="max-w-4xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">About ProvenZa</p>
+              <h2 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-emerald-300 sm:text-5xl lg:text-6xl">In an era where trust can be synthesized, ProvenZa makes authenticity absolute.</h2>
+            </div>
+
+            <div className="mt-16 grid gap-12 lg:grid-cols-2 lg:gap-x-20">
+              <div>
+                <h3 className="text-lg font-semibold text-white">Who we are</h3>
+                <p className="mt-4 text-sm leading-7 text-slate-400">ProvenZa is a B2B SaaS startup building protection for Indian small and medium businesses against AI-driven impersonation fraud. That means cloned voices, fake video calls, spoofed vendor messages and fake government notices. Our team of three works on one question: how can a business be sure that a message, a call or a payment request is really what it claims to be?</p>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-white">Why we’re building this</h3>
+                <p className="mt-4 text-sm leading-7 text-slate-400">AI can clone a voice from a few seconds of audio and fake a face on a live video call. Indian SMEs are exposed to this because they rarely have a dedicated security team or a second person who approves large payments. RBI reported ₹48,021 crore in bank fraud in FY26, up 46.4% in a year. One convincing call can be enough to move a payment, and for a small business that loss can be fatal.</p>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-white">Our approach</h3>
+                <p className="mt-4 text-sm leading-7 text-slate-400">Most tools try to detect fakes, which gets harder every year as AI improves. We ask a different question: can this be proven real, and did more than one person approve it? That question doesn’t get harder as the fakes get better.</p>
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-white">The six pillars</h3>
+                <div className="mt-4 space-y-3 text-sm leading-6 text-slate-400">
+                  <p><span className="font-semibold text-emerald-300">Cryptographic Provenance:</span> Messages from verified devices are signed automatically, so genuine instructions can be proven and anything unsigned is treated as unverified.</p>
+                  <p><span className="font-semibold text-amber-300">Payment Gatekeeping:</span> High-value payments and new vendors need an independent second approval, so no single person can move money alone.</p>
+                  <p><span className="font-semibold text-rose-300">Collective Immunity:</span> Accounts flagged as fraudulent by one business, or in public fraud data, are blocked for every business on the network.</p>
+                  <p><span className="font-semibold text-sky-300">Passive Decoys:</span> Decoy contact details catch scammers while they are still researching a company, before they reach a real employee.</p>
+                  <p><span className="font-semibold text-cyan-300">Conversational Honeypot Agent <span className="text-[10px] uppercase tracking-wider text-slate-500">(roadmap)</span>:</span> An AI agent that keeps a scammer talking and learns how they operate.</p>
+                  <p><span className="font-semibold text-orange-300">Insurtech Flywheel <span className="text-[10px] uppercase tracking-wider text-slate-500">(roadmap)</span>:</span> Real protection data used to support fairer cyber-fraud insurance pricing through a licensed partner.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>

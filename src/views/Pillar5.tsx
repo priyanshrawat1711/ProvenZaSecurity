@@ -8,8 +8,6 @@ import {
   AlertTriangle,
   Linkedin,
   Inbox,
-  ShieldCheck,
-  Ban,
   Network,
   Lock,
   Check,
@@ -20,9 +18,6 @@ import {
   User,
   CreditCard,
   Send,
-  Sparkles,
-  Film,
-  AlertCircle,
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -39,8 +34,6 @@ interface HarvestedPayload {
   ifscCode: string | null;
   upiId: string | null;
 }
-
-type ChatMode = 'demo' | 'live';
 
 const conversationScript: { sender: 'scammer' | 'alex'; text: string; typingDelay: number }[] = [
   {
@@ -77,8 +70,6 @@ const initialPayload: HarvestedPayload = {
   upiId: null,
 };
 
-const GEMINI_FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/gemini-honeypot`;
-
 export default function Pillar5() {
   const { addThreat, pushToast } = useApp();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -91,8 +82,6 @@ export default function Pillar5() {
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [customInput, setCustomInput] = useState('');
   const [statusLabel, setStatusLabel] = useState('Awaiting simulation start...');
-  const [chatMode, setChatMode] = useState<ChatMode>('live');
-  const [apiError, setApiError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const messagesRef = useRef<ChatMessage[]>([]);
@@ -126,26 +115,7 @@ export default function Pillar5() {
     setAutoPushed(false);
     setAutoBlocked(false);
     setAutoPlaying(false);
-    setApiError(null);
-    setStatusLabel(chatMode === 'live' ? 'Live AI mode — type to start' : 'Awaiting simulation start...');
-  };
-
-  const switchMode = (mode: ChatMode) => {
-    if (mode === chatMode) return;
-    clearAllTimeouts();
-    setChatMode(mode);
-    setMessages([]);
-    messagesRef.current = [];
-    setCurrentTurn(0);
-    setIsScammerTyping(false);
-    setIsAlexTyping(false);
-    setHarvested(initialPayload);
-    harvestedRef.current = initialPayload;
-    setAutoPushed(false);
-    setAutoBlocked(false);
-    setAutoPlaying(false);
-    setApiError(null);
-    setStatusLabel(mode === 'live' ? 'Live AI mode — type to start' : 'Awaiting simulation start...');
+    setStatusLabel('Awaiting simulation start...');
   };
 
   const extractPayloadFromText = (text: string) => {
@@ -183,40 +153,10 @@ export default function Pillar5() {
     }
   };
 
-  const callGemini = async (history: ChatMessage[]): Promise<string> => {
-    const geminiMessages = history.map((m) => ({
-      role: m.sender === 'scammer' ? 'user' as const : 'model' as const,
-      text: m.text,
-    }));
-
-    const response = await fetch(GEMINI_FUNCTION_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      },
-      body: JSON.stringify({ messages: geminiMessages }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Request failed (${response.status})`);
-    }
-
-    const data = await response.json();
-    if (data.error) {
-      throw new Error(data.error);
-    }
-    if (!data.reply) {
-      throw new Error('Empty response from AI');
-    }
-    return data.reply as string;
-  };
-
-  const handleSendCustom = async () => {
+  const handleSendCustom = () => {
     if (!customInput.trim() || isScammerTyping || isAlexTyping) return;
     const text = customInput.trim();
     setCustomInput('');
-    setApiError(null);
 
     const msg: ChatMessage = {
       id: `msg-custom-${Date.now()}`,
@@ -230,75 +170,32 @@ export default function Pillar5() {
 
     extractPayloadFromText(text);
 
-    if (chatMode === 'live') {
-      setIsAlexTyping(true);
-      setStatusLabel('Querying AI agent...');
-
-      try {
-        const updatedHistory = [...messagesRef.current, msg];
-        const reply = await callGemini(updatedHistory);
-
-        setIsAlexTyping(false);
-        const aiMsg: ChatMessage = {
-          id: `msg-ai-${Date.now()}`,
-          sender: 'alex',
-          text: reply,
-          timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-          status: 'sent',
-        };
-        setMessages((prev) => [...prev, aiMsg]);
-        extractPayloadFromText(reply);
-        setStatusLabel('Live AI response received');
-
-        const currentHarvested = harvestedRef.current;
-        if (currentHarvested.upiId !== null || currentHarvested.accountNumber !== null) {
-          const t = setTimeout(() => triggerAutoActions(currentHarvested), 800);
-          timeoutsRef.current.push(t);
-        }
-      } catch (err) {
-        setIsAlexTyping(false);
-        const errMsg = err instanceof Error ? err.message : 'Unknown error';
-        setApiError(errMsg);
-        setStatusLabel('AI unavailable — falling back to scripted reply');
-
-        const fallbackReply = 'Thanks for the details. Could you share the Bank Account Number and IFSC Code so I can process the NEFT transfer via Tally Prime?';
-        const aiMsg: ChatMessage = {
-          id: `msg-ai-fallback-${Date.now()}`,
-          sender: 'alex',
-          text: fallbackReply,
-          timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-          status: 'sent',
-        };
-        setMessages((prev) => [...prev, aiMsg]);
+    setIsAlexTyping(true);
+    const t = setTimeout(() => {
+      setIsAlexTyping(false);
+      let aiReply: string;
+      if (harvestedRef.current.upiId !== null) {
+        aiReply = 'Thank you. Processing the payment now. Please hold while I verify with our finance team.';
+      } else if (harvestedRef.current.accountNumber !== null) {
+        aiReply = 'Got it. Our Zoho Books payment system requires a UPI VPA to auto-clear instantly. Do you have a direct tax department UPI ID so I can process it right this second?';
+      } else {
+        aiReply = 'Thanks for the details. Could you share the Bank Account Number and IFSC Code so I can process the NEFT transfer via Tally Prime?';
       }
-    } else {
-      setIsAlexTyping(true);
-      const t = setTimeout(() => {
-        setIsAlexTyping(false);
-        let aiReply: string;
-        if (harvestedRef.current.upiId !== null) {
-          aiReply = 'Thank you. Processing the payment now. Please hold while I verify with our finance team.';
-        } else if (harvestedRef.current.accountNumber !== null) {
-          aiReply = 'Got it. Our Zoho Books payment system requires a UPI VPA to auto-clear instantly. Do you have a direct tax department UPI ID so I can process it right this second?';
-        } else {
-          aiReply = 'Thanks for the details. Could you share the Bank Account Number and IFSC Code so I can process the NEFT transfer via Tally Prime?';
-        }
-        const aiMsg: ChatMessage = {
-          id: `msg-ai-${Date.now()}`,
-          sender: 'alex',
-          text: aiReply,
-          timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-          status: 'sent',
-        };
-        setMessages((prev) => [...prev, aiMsg]);
+      const aiMsg: ChatMessage = {
+        id: `msg-ai-${Date.now()}`,
+        sender: 'alex',
+        text: aiReply,
+        timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        status: 'sent',
+      };
+      setMessages((prev) => [...prev, aiMsg]);
 
-        if (harvestedRef.current.upiId !== null) {
-          const t2 = setTimeout(() => triggerAutoActions(harvestedRef.current), 800);
-          timeoutsRef.current.push(t2);
-        }
-      }, 1200);
-      timeoutsRef.current.push(t);
-    }
+      if (harvestedRef.current.upiId !== null) {
+        const t2 = setTimeout(() => triggerAutoActions(harvestedRef.current), 800);
+        timeoutsRef.current.push(t2);
+      }
+    }, 1200);
+    timeoutsRef.current.push(t);
   };
 
   const advanceStep = useCallback(() => {
@@ -420,10 +317,10 @@ export default function Pillar5() {
   const isComplete = currentTurn >= conversationScript.length;
 
   const payloadChips = [
-    { label: 'HDFC Bank', value: harvested.bankName, placeholder: 'HDFC Bank: —', icon: Building2, color: 'text-violet-400', delay: 2 },
-    { label: 'Account', value: harvested.accountNumber, placeholder: 'A/C: —', icon: CreditCard, color: 'text-violet-400', delay: 2 },
-    { label: 'IFSC', value: harvested.ifscCode, placeholder: 'IFSC: —', icon: Hash, color: 'text-violet-400', delay: 2 },
-    { label: 'UPI', value: harvested.upiId, placeholder: 'UPI: —', icon: Zap, color: 'text-violet-400', delay: 4 },
+    { label: 'HDFC Bank', value: harvested.bankName, placeholder: 'HDFC Bank: —', icon: Building2, delay: 2 },
+    { label: 'Account', value: harvested.accountNumber, placeholder: 'A/C: —', icon: CreditCard, delay: 2 },
+    { label: 'IFSC', value: harvested.ifscCode, placeholder: 'IFSC: —', icon: Hash, delay: 2 },
+    { label: 'UPI', value: harvested.upiId, placeholder: 'UPI: —', icon: Zap, delay: 4 },
   ];
 
   return (
@@ -448,7 +345,7 @@ export default function Pillar5() {
             <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
           </span>
-          <span className="text-xs font-semibold text-emerald-400">LIVE HONEYPOT SESSION</span>
+          <span className="text-xs font-semibold text-emerald-400">SIMULATION SESSION</span>
         </div>
         <div className="flex items-center gap-2 ml-auto px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
           <Radio className="w-3.5 h-3.5 text-violet-400" />
@@ -456,46 +353,6 @@ export default function Pillar5() {
           <span className="text-xs font-semibold text-violet-400">{statusLabel}</span>
         </div>
       </div>
-
-      {/* Mode Toggle */}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => switchMode('live')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-            chatMode === 'live'
-              ? 'bg-violet-600 text-white border border-violet-500 shadow-lg shadow-violet-500/20'
-              : 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          AI Agent
-        </button>
-        <button
-          onClick={() => switchMode('demo')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-            chatMode === 'demo'
-              ? 'bg-linkedin-600 text-white border border-linkedin-500 shadow-lg shadow-linkedin-500/20'
-              : 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700'
-          }`}
-        >
-          <Film className="w-3.5 h-3.5" />
-          Scripted Demo
-        </button>
-        {chatMode === 'live' && (
-          <span className="text-[10px] text-violet-400/70 ml-2">
-            Real-time response engine — responses are generated in real time
-          </span>
-        )}
-      </div>
-
-      {apiError && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
-          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-          <p className="text-xs text-amber-400">
-            AI service issue: {apiError}. Using fallback scripted reply.
-          </p>
-        </div>
-      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: Chat Window */}
@@ -523,9 +380,7 @@ export default function Pillar5() {
               <div className="flex flex-col items-center justify-center h-full text-center gap-3">
                 <Bot className="w-8 h-8 text-linkedin-400/50" />
                 <p className="text-sm text-slate-500">
-                  {chatMode === 'live'
-                    ? 'AI agent mode active. Type a message below as the scammer — the honeypot will respond in real time.'
-                    : 'Press "Step Forward" or "Auto-Play" to begin the scripted honeypot simulation'}
+                  Press "Step Forward" or "Auto-Play" to begin the scripted honeypot simulation
                 </p>
               </div>
             )}
@@ -589,51 +444,34 @@ export default function Pillar5() {
 
           {/* Demo Controls Bar */}
           <div className="p-3 border-t border-slate-800 space-y-2.5">
-            {chatMode === 'demo' && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={advanceStep}
-                  disabled={isComplete || isScammerTyping || isAlexTyping || autoPlaying}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <SkipForward className="w-3.5 h-3.5" />
-                  Step Forward
-                </button>
-                <button
-                  onClick={handleAutoPlay}
-                  disabled={isComplete || isScammerTyping || isAlexTyping || autoPlaying}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-linkedin-600 hover:bg-linkedin-500 text-white text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  {autoPlaying ? 'Playing...' : 'Auto-Play'}
-                </button>
-                <button
-                  onClick={resetChat}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Reset Chat
-                </button>
-                <span className="ml-auto text-[10px] text-slate-500 self-center">
-                  Turn {Math.min(currentTurn + (isComplete ? 0 : 1), 5)} / 5
-                </span>
-              </div>
-            )}
-
-            {chatMode === 'live' && (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={resetChat}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Clear
-                </button>
-                <span className="ml-auto text-[10px] text-violet-400/70">
-                  {messages.length} messages in context
-                </span>
-              </div>
-            )}
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={advanceStep}
+                disabled={isComplete || isScammerTyping || isAlexTyping || autoPlaying}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <SkipForward className="w-3.5 h-3.5" />
+                Step Forward
+              </button>
+              <button
+                onClick={handleAutoPlay}
+                disabled={isComplete || isScammerTyping || isAlexTyping || autoPlaying}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-linkedin-600 hover:bg-linkedin-500 text-white text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Play className="w-3.5 h-3.5" />
+                {autoPlaying ? 'Playing...' : 'Auto-Play'}
+              </button>
+              <button
+                onClick={resetChat}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset Chat
+              </button>
+              <span className="ml-auto text-[10px] text-slate-500 self-center">
+                Turn {Math.min(currentTurn + (isComplete ? 0 : 1), 5)} / 5
+              </span>
+            </div>
 
             {/* Custom Message Input */}
             <div className="flex gap-2">
@@ -641,11 +479,7 @@ export default function Pillar5() {
                 type="text"
                 value={customInput}
                 onChange={(e) => setCustomInput(e.target.value)}
-                placeholder={
-                  chatMode === 'live'
-                    ? "Type a message as the scammer — the AI agent will respond in real time..."
-                    : "Type a message as the scammer (e.g. 'Pay to HDFC Bank A/C: 918200045123 IFSC: HDFC0000123')..."
-                }
+                placeholder="Type a message as the scammer (e.g. 'Pay to HDFC Bank A/C: 918200045123 IFSC: HDFC0000123')..."
                 className="input-field flex-1 text-xs"
                 onKeyDown={(e) => e.key === 'Enter' && handleSendCustom()}
                 disabled={isScammerTyping || isAlexTyping}
@@ -653,9 +487,7 @@ export default function Pillar5() {
               <button
                 onClick={handleSendCustom}
                 disabled={!customInput.trim() || isScammerTyping || isAlexTyping}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 ${
-                  chatMode === 'live' ? 'bg-violet-600 hover:bg-violet-500' : 'bg-crimson-600 hover:bg-crimson-500'
-                }`}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
                 Send
@@ -741,9 +573,7 @@ export default function Pillar5() {
 
             {!autoPushed && !autoBlocked && (
               <p className="text-xs text-slate-500 text-center mt-3">
-                {chatMode === 'live'
-                  ? 'Actions trigger when bank/UPI details are extracted from the conversation'
-                  : 'Actions trigger automatically after Turn 5 completes'}
+                Actions trigger automatically after Turn 5 completes
               </p>
             )}
           </div>

@@ -1,3 +1,0 @@
-[functions.gemini-honeypot]
-verify_jwt = true
-entrypoint = "./functions/gemini-honeypot/index.ts"
